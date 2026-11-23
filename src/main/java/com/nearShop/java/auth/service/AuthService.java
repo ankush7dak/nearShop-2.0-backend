@@ -95,7 +95,7 @@ public ResponseCookie createCookie(String token) {
         .sameSite("None")
         .secure(true)
         .path("/")
-        .maxAge(Duration.ofHours(24))
+        .maxAge(Duration.ofDays(30))
         .build();
 }
 

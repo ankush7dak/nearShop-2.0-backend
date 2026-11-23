@@ -130,6 +130,7 @@ public class ShopkeeperServices {
             shop.setStatus("open");
             shop.setLatitude(Double.parseDouble(shopDTO.getLatitude()));
             shop.setLongitude(Double.parseDouble(shopDTO.getLongitude()));
+            shop.setIsActive(true);
             // Handle logo (optional)
             if (logo != null && !logo.isEmpty()) {
                 shop.setLogoUrl(objR2Service.uploadFile(logo));

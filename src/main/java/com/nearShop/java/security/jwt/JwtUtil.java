@@ -16,7 +16,7 @@ public class JwtUtil {
     private final String SECRET = "NearShopSuperSecretKeyNearShopSuperSecretKey123";
     
     // Token expiration time: 10 hours
-    private final long EXPIRATION = 1000 * 60 * 60 * 10;
+    private final long EXPIRATION = 30L * 24 * 60 * 60 * 1000;
 
     // Convert secret string to Key object
     public Key getSignKey() {

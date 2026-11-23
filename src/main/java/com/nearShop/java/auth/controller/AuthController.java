@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.lang.StackWalker.Option;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -259,18 +260,42 @@ public class AuthController {
         }
     }
 
+    // @PostMapping("/logout")
+    // public ResponseEntity<?> logout(HttpServletResponse response) {
+    // try {
+    // // Create a cookie with the same name, empty value, and maxAge=0 to delete it
+    // Cookie cookie = new Cookie("jwt", "");
+    // cookie.setHttpOnly(true);
+    // cookie.setSecure(true); // true if using HTTPS
+    // cookie.setPath("/"); // must match your login cookie path
+    // cookie.setMaxAge(0); // delete cookie immediately
+    // response.addCookie(cookie);
+
+    // return ResponseEntity.ok("Logout successful");
+    // } catch (Exception e) {
+    // logger.error("Exception during logout", e);
+    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+    // .body("Something went wrong during logout");
+    // }
+    // }
+
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletResponse response) {
         try {
-            // Create a cookie with the same name, empty value, and maxAge=0 to delete it
-            Cookie cookie = new Cookie("jwt", "");
-            cookie.setHttpOnly(true);
-            cookie.setSecure(true); // true if using HTTPS
-            cookie.setPath("/"); // must match your login cookie path
-            cookie.setMaxAge(0); // delete cookie immediately
-            response.addCookie(cookie);
+            ResponseCookie cookie = ResponseCookie.from("jwt", "")
+                    .httpOnly(true)
+                    .secure(true)
+                    .sameSite("None")
+                    .path("/")
+                    .maxAge(Duration.ZERO)
+                    .build();
+
+            response.addHeader(
+                    HttpHeaders.SET_COOKIE,
+                    cookie.toString());
 
             return ResponseEntity.ok("Logout successful");
+
         } catch (Exception e) {
             logger.error("Exception during logout", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -278,79 +303,73 @@ public class AuthController {
         }
     }
 
-    
-@PostMapping("/google/verify")
-public ResponseEntity<?> verifyGoogle(
-        @RequestBody GoogleLoginRequest request,
-        @RequestParam String role,
-        HttpServletResponse response
-    ) {
+    @PostMapping("/google/verify")
+    public ResponseEntity<?> verifyGoogle(
+            @RequestBody GoogleLoginRequest request,
+            @RequestParam String role,
+            HttpServletResponse response) {
 
-    try {
-        GoogleIdToken.Payload payload =
-                objGoogleAuthService.verifyToken(request.getCredential(),role,response);
+        try {
+            GoogleIdToken.Payload payload = objGoogleAuthService.verifyToken(request.getCredential(), role, response);
 
-        if (!payload.getEmailVerified()) {
-                //logger.warn("OTP verification failed for mobile: {}", objSignUpRequestDTO.getMobile());
+            if (!payload.getEmailVerified()) {
+                // logger.warn("OTP verification failed for mobile: {}",
+                // objSignUpRequestDTO.getMobile());
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body("Email not verified");  
+                        .body("Email not verified");
             }
 
             logger.info("Email veriefied successfully: {}", payload.getEmail());
-            //if (!objSignUpRequestDTO.getVerifyingforRoleAccess()) {
-                // LoginRequest objLoginRequest = new LoginRequest();
-                // //objLoginRequest.setMobile(objSignUpRequestDTO.getMobile());
-                // //objLoginRequest.setPassword(objSignUpRequestDTO.getPassword());
-                // objLoginRequest.setLoginRole(role);
-                // objLoginRequest.setEmail(payload.getEmail());
-                // Optional<User> user = objUserRepository.getUserByEmail(payload.getEmail());
-                // String token = jwtUtil.generateToken(payload.getEmail(), role, user.get().getId());
+            // if (!objSignUpRequestDTO.getVerifyingforRoleAccess()) {
+            // LoginRequest objLoginRequest = new LoginRequest();
+            // //objLoginRequest.setMobile(objSignUpRequestDTO.getMobile());
+            // //objLoginRequest.setPassword(objSignUpRequestDTO.getPassword());
+            // objLoginRequest.setLoginRole(role);
+            // objLoginRequest.setEmail(payload.getEmail());
+            // Optional<User> user = objUserRepository.getUserByEmail(payload.getEmail());
+            // String token = jwtUtil.generateToken(payload.getEmail(), role,
+            // user.get().getId());
 
-                // if (token == null || token.isEmpty()) {
-                //     logger.error("Token generation failed for mobile: {}", objLoginRequest.getMobile());
-                //     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
-                // }
+            // if (token == null || token.isEmpty()) {
+            // logger.error("Token generation failed for mobile: {}",
+            // objLoginRequest.getMobile());
+            // return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid
+            // credentials");
+            // }
 
-                // ResponseCookie cookie = authService.createCookie(token);
-                // response.addHeader(
-                //         HttpHeaders.SET_COOKIE,
-                //         cookie.toString());
-                // logger.info("Login successful for email: {}", payload.getEmail());
+            // ResponseCookie cookie = authService.createCookie(token);
+            // response.addHeader(
+            // HttpHeaders.SET_COOKIE,
+            // cookie.toString());
+            // logger.info("Login successful for email: {}", payload.getEmail());
 
-            //}
-            logger.info("token2 is being created authcontroller: {}", payload.getEmail()+ role+ Long.valueOf(payload.getUserId()));
+            // }
+            logger.info("token2 is being created authcontroller: {}",
+                    payload.getEmail() + role + Long.valueOf(payload.getUserId()));
             String token2 = jwtUtil.generateToken(payload.getEmail(), role, Long.valueOf(payload.getUserId()));
             logger.info("token2 is created authcontroller: {}", token2);
 
-        ResponseCookie cookie = authService.createCookie(token2);
-                response.addHeader(
-                        HttpHeaders.SET_COOKIE,
-                        cookie.toString());
-                logger.info("cookie set to authcontroller inside verifyGoogle  {}", cookie.toString());
+            ResponseCookie cookie = authService.createCookie(token2);
+            response.addHeader(
+                    HttpHeaders.SET_COOKIE,
+                    cookie.toString());
+            logger.info("cookie set to authcontroller inside verifyGoogle  {}", cookie.toString());
 
-        
-        
+            return ResponseEntity.ok(
+                    Map.of(
+                            "verified", true,
+                            "googleId", payload.getSubject(),
+                            "email", payload.getEmail(),
+                            "name", payload.get("name"),
+                            "LoginSuccess", "yes"));
 
-        return ResponseEntity.ok(
-                Map.of(
-                    "verified", true,
-                    "googleId", payload.getSubject(),
-                    "email", payload.getEmail(),
-                    "name", payload.get("name"),
-                    "LoginSuccess","yes"
-                )
-        );
-
-    } catch (Exception e) {
-        return ResponseEntity.status(401).body(
-                Map.of(
-                    "verified", false,
-                    "message", "Google verification failed"
-                )
-        );
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(
+                    Map.of(
+                            "verified", false,
+                            "message", "Google verification failed"));
+        }
     }
-}
-
 
     // ================= HELPER METHOD =================
 
