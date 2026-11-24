@@ -363,6 +363,20 @@ public class ShopkeeperController {
         return ResponseEntity.ok("success");
     }
 
+     @PostMapping("/addNewCustomer/{shopId}")
+    public ResponseEntity<?> addNewCustomer1(
+            @PathVariable Long shopId,
+        HttpServletRequest req) {
+        Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
+        //Long shopId = objShopRepository.getShopId(userId);
+        String message = objShopkeeperServices.addNewCustomer(
+                shopId,
+                customerId);
+
+        return ResponseEntity.ok(message);
+    }
+
+
     @PostMapping("/updateShopStatus")
     public ResponseEntity<?> updateShopStatus(
             @RequestParam boolean isActive,
