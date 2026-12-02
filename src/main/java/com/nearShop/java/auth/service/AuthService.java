@@ -50,7 +50,7 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-        List<String> userRoles = objNearShopUtility.getUserRoles(user.getMobile());
+        List<String> userRoles = objNearShopUtility.getUserRolesByMobile(user.getMobile());
         String roleName = "";
         if(!userRoles.isEmpty() && userRoles.contains(request.getLoginRole())){
             roleName = request.getLoginRole();

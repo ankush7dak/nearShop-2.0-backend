@@ -7,6 +7,7 @@ import com.nearShop.java.auth.dto.response.LoginResponse;
 import com.nearShop.java.auth.service.AuthService;
 import com.nearShop.java.dto.RequestDTO.GoogleLoginRequest;
 import com.nearShop.java.dto.RequestDTO.SignUpRequestDTO;
+import com.nearShop.java.dto.ResponseDTO.ErrorMessageDTO;
 import com.nearShop.java.entity.Role;
 import com.nearShop.java.entity.User;
 import com.nearShop.java.entity.UserRole;
@@ -95,7 +96,7 @@ public class AuthController {
             LoginResponse objLoginResponse = new LoginResponse();
 
             // getting user roles
-            List<String> roles = objNearShopUtility.getUserRoles(request.getMobile());
+            List<String> roles = objNearShopUtility.getUserRolesByMobile(request.getMobile());
             if (!roles.isEmpty() && roles.contains(request.getLoginRole()))
                 objLoginResponse.setRole(request.getLoginRole());
             else {
@@ -308,7 +309,9 @@ public class AuthController {
             @RequestBody GoogleLoginRequest request,
             @RequestParam String role,
             HttpServletResponse response) {
-
+            
+                   final ErrorMessageDTO objErrorMessageDTO = new ErrorMessageDTO();
+      
         try {
             GoogleIdToken.Payload payload = objGoogleAuthService.verifyToken(request.getCredential(), role, response);
 
@@ -344,7 +347,20 @@ public class AuthController {
             // logger.info("Login successful for email: {}", payload.getEmail());
 
             // }
-            logger.info("token2 is being created authcontroller: {}",
+
+            List<String> userRoles = objNearShopUtility.getUserRolesByEmail(payload.getEmail());
+            String roleName = "";
+            if (role.equals("admin") && !userRoles.isEmpty() && userRoles.contains(role)) {
+                role = role;
+            } else if(role.equals("admin")) {
+                logger.warn("Login failed for e {}: role not assigned", payload.getEmail());
+                objErrorMessageDTO.setError(role + "role is not assigned to you");
+                objErrorMessageDTO.setErrorFlag(true);
+                objErrorMessageDTO.setStatus(401);
+                objErrorMessageDTO.setMessage(role + " role is not assigned to you");
+                throw new RuntimeException("Role not assigned");
+            }
+            logger.info("token2 is being created authcontroller: { }",
                     payload.getEmail() + role + Long.valueOf(payload.getUserId()));
             String token2 = jwtUtil.generateToken(payload.getEmail(), role, Long.valueOf(payload.getUserId()));
             logger.info("token2 is created authcontroller: {}", token2);
@@ -367,7 +383,8 @@ public class AuthController {
             return ResponseEntity.status(401).body(
                     Map.of(
                             "verified", false,
-                            "message", "Google verification failed"));
+                            "message", "Google verification failed",
+                        "errorMessage", objErrorMessageDTO));
         }
     }
 

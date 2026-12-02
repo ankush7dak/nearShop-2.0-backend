@@ -109,6 +109,11 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
     );
 
     List<Shop> findByOwner_Id(Long userId);
+    @Query(value = "select * from nearshop.shops where status = ?1  ", nativeQuery = true)
+    public List<Shop> getAllApplicationsPending(String activeFilter);
+
+    @Query(value = "select * from nearshop.shops  ", nativeQuery = true)
+    public List<Shop> getAllApplications();
 
 
 }

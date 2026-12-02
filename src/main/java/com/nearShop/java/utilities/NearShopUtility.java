@@ -29,11 +29,18 @@ public class NearShopUtility {
     JwtUtil obJwtUtil;
 
     Logger logger = LoggerFactory.getLogger(NearShopUtility.class);
-    public List<String> getUserRoles(String mobile) {
+    public List<String> getUserRolesByMobile(String mobile) {
         // TODO Auto-generated method stub
         return objRoleRepository.findRoleNamesByMobile(mobile);
 
     }
+     public List<String> getUserRolesByEmail(String email) {
+        // TODO Auto-generated method stub
+        return objRoleRepository.findRoleNamesByEmail(email);
+
+    }
+
+    
 
     public String extractJwtFromCookies(HttpServletRequest request) {
 
@@ -72,5 +79,6 @@ public class NearShopUtility {
         Claims claims = claimParser(token);
         return claims.get("userId", Long.class);
     }
+
 
 }

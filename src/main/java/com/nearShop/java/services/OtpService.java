@@ -116,9 +116,11 @@ public class OtpService {
             logger.info("User saved with id: {}", newUser.getId());
 
             // Assign role
-            Role role = roleRepository.findByName(objSignUpRequestDTO.getRole())
+            if(!objSignUpRequestDTO.getRole().equals("admin")){
+                Role role = roleRepository.findByName(objSignUpRequestDTO.getRole())
                     .orElseThrow(() -> new RuntimeException("Role not found: " + objSignUpRequestDTO.getRole()));
             userRoleRepository.save(UserRole.builder().user(newUser).role(role).build());
+            }
             logger.info("Role '{}' assigned to user id: {}", objSignUpRequestDTO.getRole(), newUser.getId());
 
             return newUser;

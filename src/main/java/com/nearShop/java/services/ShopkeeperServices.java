@@ -127,17 +127,31 @@ public class ShopkeeperServices {
             shop.setClosingTime((shopDTO.getClosingTime()));
             shop.setOpeningTime((shopDTO.getOpeningTime()));
             shop.setCategory(category);
-            shop.setStatus("open");
+            shop.setStatus("PENDING");
             shop.setLatitude(Double.parseDouble(shopDTO.getLatitude()));
             shop.setLongitude(Double.parseDouble(shopDTO.getLongitude()));
-            shop.setIsActive(true);
+            shop.setIsActive(false);
             // Handle logo (optional)
             if (logo != null && !logo.isEmpty()) {
                 shop.setLogoUrl(objR2Service.uploadFile(logo));
             }
 
             // Save to database
-            objShopRepository.save(shop);
+             objShopRepository.save(shop);
+            // ShopApplication objSA = new ShopApplication();
+            // objSA.setShopName(shopDTO.getShopName());
+            // objSA.setCategory(category.getName());
+            // objSA.setDescription(shopDTO.getDescription());
+            // objSA.setOwnerUserId(userId);
+            // objSA.setAddress(shopDTO.getAddress());
+            // objSA.setAppliedAt(LocalDateTime.now());
+            // objSA.setCity(shopDTO.getCity());
+            // objSA.setPincode(shopDTO.getPincode());
+            // objSA.setOwnerEmail(user.getEmail());
+            // objSA.setOwnerPhone(user.getMobile());
+
+
+
         } catch (Exception e) {
             return false;
         }
@@ -307,6 +321,7 @@ public class ShopkeeperServices {
             if (null != shop_ && shop_.getCategory() != null) {
                 shopDTO.setCategoryName(shop_.getCategory().getName());
                 shopDTO.setId(shop_.getId());
+                shopDTO.setStatus(shop_.getStatus());
             }
         }
         objShopProfileDTO.setShopDTO(shopDTO);

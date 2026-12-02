@@ -105,10 +105,12 @@ public class GoogleAuthService {
             logger.info("User saved with id: {}", newUser.getId());
 
             // Assign role
-            Role role = objRoleRepository.findByName(loginRole)
+            if(!loginRole.equals("admin")){
+                Role role = objRoleRepository.findByName(loginRole)
                     .orElseThrow(() -> new RuntimeException("Role not found: " + loginRole));
             objUserRoleRepository.save(UserRole.builder().user(newUser).role(role).build());
             logger.info("Role '{}' assigned to user id: {}", loginRole, newUser.getId());
+            }
 
             return newUser;
         });

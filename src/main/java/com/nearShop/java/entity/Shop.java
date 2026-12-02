@@ -57,6 +57,7 @@ public class Shop {
     private LocalDateTime approvedAt;
     private LocalDateTime createdAt;
     private String logoUrl;
+    private String appRejRemarks;
     
 
     @PrePersist

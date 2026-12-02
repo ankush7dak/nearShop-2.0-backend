@@ -128,12 +128,15 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
             .requestMatchers(
                 "/auth/**",
                 "/api/shop/**",
-                "/api/customer/**"
+                "/api/customer/**",
+                "/api/admin/**"
             ).permitAll()
 
             // Role-based endpoints
             .requestMatchers("/shopkeeper/**").hasAuthority("shopkeeper")
             .requestMatchers("/customer/**").hasAuthority("customer")
+                        .requestMatchers("/admin/**").hasAuthority("admin")
+
 
             // Everything else requires authentication
             .anyRequest().authenticated()
