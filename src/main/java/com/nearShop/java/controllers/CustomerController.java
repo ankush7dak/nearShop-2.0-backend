@@ -44,6 +44,9 @@ import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
+
+
 @RestController
 @RequestMapping("api/customer")
 public class CustomerController {
@@ -78,7 +81,7 @@ public class CustomerController {
         try {
             Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
             Page<Shop> shops = objCustomerServices.getShopData(shopSearch, shopCategory, shopDistanceRange, shopPage,
-                    shopSize, userLatitude, userLongitude,customerId);
+                    shopSize, userLatitude, userLongitude, customerId);
             List<ShopDTO> shopDtoList = shops.getContent().stream().map(shop -> {
                 ShopDTO shopDto = objModelMapper.map(shop, ShopDTO.class);
                 // Optional<Category> category =
@@ -155,23 +158,22 @@ public class CustomerController {
             Long userId = objNearShopUtility.getUserIdUsingRequest(req); // from session/JWT
             Optional<Cart> cart = objCartRepository.getCartData(userId);
             List<ProductDTO> lstProductDTO = null;
-            if(cart.isPresent()){
+            if (cart.isPresent()) {
                 List<Product> lstProducts = objProductRepository.getCartProducts(cart.get().getCartId());
 
-                lstProductDTO = lstProducts.stream().map(product ->{
+                lstProductDTO = lstProducts.stream().map(product -> {
                     ProductDTO productDTO = objModelMapper.map(product, ProductDTO.class);
                     productDTO.setShopId(product.getShop().getId());
-                    if(product.getShopSubcategory() != null){
+                    if (product.getShopSubcategory() != null) {
                         productDTO.setShopSubcategoryName(product.getShopSubcategory().getName());
-                    }
-                    else if(product.getSubcategory() != null){
+                    } else if (product.getSubcategory() != null) {
                         productDTO.setSubcategoryName(product.getSubcategory().getName());
                     }
 
                     return productDTO;
                 }).toList();
             }
-            CartResponseDTO cartResponseDTO = new CartResponseDTO(); 
+            CartResponseDTO cartResponseDTO = new CartResponseDTO();
             cartResponseDTO.setLstProductDTO(lstProductDTO);
             Optional<Shop> shop = objShopRepository.findById(cart.get().getShopId());
             cartResponseDTO.setShopName(shop.get().getShopName());
@@ -183,10 +185,10 @@ public class CustomerController {
         }
     }
 
-     @GetMapping("/healthStatus")
+    @GetMapping("/healthStatus")
     public ResponseEntity<?> healthStatus(HttpServletRequest req) {
         try {
-           
+
             return ResponseEntity.ok("Good");
 
         } catch (Exception e) {
@@ -263,10 +265,10 @@ public class CustomerController {
             return ResponseEntity.status(500).body("Error");
         }
     }
+
     @PostMapping("/placeOrder")
     public ResponseEntity<?> placeOrder(HttpServletRequest req,
-             @RequestBody OrderRequestDTO orderRequest
-    ) {
+            @RequestBody OrderRequestDTO orderRequest) {
         try {
             Long userId = objNearShopUtility.getUserIdUsingRequest(req);
             Optional<Cart> cart = objCartRepository.getCartData(userId);
@@ -281,25 +283,37 @@ public class CustomerController {
         }
     }
 
-     @GetMapping("/my-orders")
+    @GetMapping("/my-orders")
     public ResponseEntity<?> getMyOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "All") String status,
+            @RequestParam(defaultValue = "") String search,
+            @RequestParam(defaultValue = "newest") String sort,
             HttpServletRequest req) {
 
-        // Assumes your JWT filter sets the user ID as the principal.
-            Long userId = objNearShopUtility.getUserIdUsingRequest(req);
+        Long userId = objNearShopUtility.getUserIdUsingRequest(req);
 
-        List<MyOrderResponseDTO> orders =
-                objCustomerServices.getMyOrders(userId);
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Authentication required");
+        }
 
-        return ResponseEntity.ok(orders);
+        return ResponseEntity.ok(
+                objCustomerServices.getMyOrders(
+                        userId,
+                        page,
+                        size,
+                        status,
+                        search,
+                        sort));
     }
 
     @GetMapping("/profile")
     public ResponseEntity<CustomerProfileDTO> getProfile(
             HttpServletRequest req) {
 
-        Long customerId =
-                objNearShopUtility.getUserIdUsingRequest(req);
+        Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
 
         return ResponseEntity.ok(
                 objCustomerServices.getProfile(customerId));
@@ -310,8 +324,7 @@ public class CustomerController {
             @Valid @ModelAttribute UpdateCustomerProfileRequest request,
             HttpServletRequest req) {
 
-        Long customerId =
-                objNearShopUtility.getUserIdUsingRequest(req);
+        Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
 
         return ResponseEntity.ok(
                 objCustomerServices.updateProfile(customerId, request));
@@ -319,16 +332,15 @@ public class CustomerController {
 
     public record ChangePasswordRequest(
             String oldPassword,
-            String newPassword
-    ) {}
+            String newPassword) {
+    }
 
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(
             @RequestBody ChangePasswordRequest request,
             HttpServletRequest req) {
 
-        Long customerId =
-                objNearShopUtility.getUserIdUsingRequest(req);
+        Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
 
         if (request.oldPassword() == null ||
                 request.newPassword() == null) {

@@ -30,6 +30,8 @@ public class OrderItem {
 
     private BigDecimal itemTotal;
 
+    private String productImageUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     private Order order;

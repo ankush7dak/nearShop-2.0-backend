@@ -56,7 +56,7 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("api/shop")
 public class ShopkeeperController {
-        private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     @Autowired
     ShopkeeperServices objShopkeeperServices;
@@ -218,10 +218,10 @@ public class ShopkeeperController {
             @RequestParam("logo") MultipartFile logo) {
         try {
             Long userId = objNearShopUtility.getUserIdUsingRequest(request);
-            boolean isRegistrationDone  = false;
-            if(objShopRepository.findShopByOwnerId(userId) == 0){
-            isRegistrationDone = objShopkeeperServices.registerShop(shopDTO, logo, userId);
-           }
+            boolean isRegistrationDone = false;
+            if (objShopRepository.findShopByOwnerId(userId) == 0) {
+                isRegistrationDone = objShopkeeperServices.registerShop(shopDTO, logo, userId);
+            }
             return ResponseEntity.ok(isRegistrationDone);
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Error: " + e.getMessage());
@@ -266,7 +266,8 @@ public class ShopkeeperController {
     }
 
     @PostMapping("/updateShopProfile")
-    public ResponseEntity<?> updateShopProfile(HttpServletRequest req, @ModelAttribute ShopProfileDTO objShopProfileDTO) {
+    public ResponseEntity<?> updateShopProfile(HttpServletRequest req,
+            @ModelAttribute ShopProfileDTO objShopProfileDTO) {
         try {
             String isUpdated = objShopkeeperServices.updateShopProfile(req, objShopProfileDTO);
             return ResponseEntity.ok(isUpdated);
@@ -287,14 +288,28 @@ public class ShopkeeperController {
     }
 
     @GetMapping("/orders")
-    public ResponseEntity<?> getMyOrders(HttpServletRequest request,
-        @RequestParam Integer page,
-        @RequestParam Integer size
-    ) {
-        Long userId = objNearShopUtility.getUserIdUsingRequest(request);
-        List<MyOrderResponseDTO> orders = objShopkeeperServices.getMyOrders(userId,page,size);
-        return ResponseEntity.ok(orders);
+    public ResponseEntity<Page<MyOrderResponseDTO>> getMyOrders(
+            HttpServletRequest request,
 
+            @RequestParam(defaultValue = "0") Integer page,
+
+            @RequestParam(defaultValue = "10") Integer size,
+
+            @RequestParam(defaultValue = "ALL") String status,
+
+            @RequestParam(defaultValue = "") String search) {
+
+        Long userId = objNearShopUtility
+                .getUserIdUsingRequest(request);
+
+        Page<MyOrderResponseDTO> orders = objShopkeeperServices.getMyOrders(
+                userId,
+                page,
+                size,
+                status,
+                search);
+
+        return ResponseEntity.ok(orders);
     }
 
     @GetMapping("/searchCustomer")
@@ -353,7 +368,7 @@ public class ShopkeeperController {
     @PostMapping("/addNewCustomer")
     public ResponseEntity<?> addNewCustomer(
             @RequestParam Long customerId,
-        HttpServletRequest req) {
+            HttpServletRequest req) {
         Long userId = objNearShopUtility.getUserIdUsingRequest(req);
         Long shopId = objShopRepository.getShopId(userId);
         String message = objShopkeeperServices.addNewCustomer(
@@ -363,12 +378,12 @@ public class ShopkeeperController {
         return ResponseEntity.ok("success");
     }
 
-     @PostMapping("/addNewCustomer/{shopId}")
+    @PostMapping("/addNewCustomer/{shopId}")
     public ResponseEntity<?> addNewCustomer1(
             @PathVariable Long shopId,
-        HttpServletRequest req) {
+            HttpServletRequest req) {
         Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
-        //Long shopId = objShopRepository.getShopId(userId);
+        // Long shopId = objShopRepository.getShopId(userId);
         String message = objShopkeeperServices.addNewCustomer(
                 shopId,
                 customerId);
@@ -376,11 +391,10 @@ public class ShopkeeperController {
         return ResponseEntity.ok(message);
     }
 
-
     @PostMapping("/updateShopStatus")
     public ResponseEntity<?> updateShopStatus(
             @RequestParam boolean isActive,
-        HttpServletRequest req) {
+            HttpServletRequest req) {
         Long userId = objNearShopUtility.getUserIdUsingRequest(req);
         Long shopId = objShopRepository.getShopId(userId);
         boolean message = objShopkeeperServices.updateShopStatus(
@@ -389,8 +403,6 @@ public class ShopkeeperController {
 
         return ResponseEntity.ok(message);
     }
-
-
 
     private Long getUserId(HttpServletRequest request) {
         // if (authentication == null

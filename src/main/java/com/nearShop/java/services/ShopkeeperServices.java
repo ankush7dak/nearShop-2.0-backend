@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -137,7 +138,7 @@ public class ShopkeeperServices {
             }
 
             // Save to database
-             objShopRepository.save(shop);
+            objShopRepository.save(shop);
             // ShopApplication objSA = new ShopApplication();
             // objSA.setShopName(shopDTO.getShopName());
             // objSA.setCategory(category.getName());
@@ -149,8 +150,6 @@ public class ShopkeeperServices {
             // objSA.setPincode(shopDTO.getPincode());
             // objSA.setOwnerEmail(user.getEmail());
             // objSA.setOwnerPhone(user.getMobile());
-
-
 
         } catch (Exception e) {
             return false;
@@ -247,7 +246,8 @@ public class ShopkeeperServices {
         ShopkeeperDashboardDTO objShopkeeperDashboardDTO = new ShopkeeperDashboardDTO();
         String productCount = objProductRepository.getProductCount(shopId);
         String totalRevenue = objOrderRepository.getTotalRevenue(shopId);
-        if(totalRevenue == null) totalRevenue = "0";
+        if (totalRevenue == null)
+            totalRevenue = "0";
         String newOrders = objOrderRepository.getNewOrdersCount(shopId);
         objShopkeeperDashboardDTO.setShopRegistered(
                 objShopRepository.findShopByOwnerId(userId) != 0);
@@ -403,19 +403,69 @@ public class ShopkeeperServices {
     }
 
     // @Transactional(readOnly = true)
-    public List<MyOrderResponseDTO> getMyOrders(Long userId, Integer page, Integer size) {
+    public Page<MyOrderResponseDTO> getMyOrders(
+            Long userId,
+            Integer page,
+            Integer size,
+            String status,
+            String search) {
+
+        if (userId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "User is not authenticated");
+        }
 
         Long shopId = objShopRepository.getShopId(userId);
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Direction.DESC, "orderDate"));
-        Page<Order> orders = objOrderRepository.findByShopIdOrderByOrderDateDesc(shopId, pageable);
 
-        return orders.stream()
-                .map(this::convertToDTO)
-                .toList();
-        // return lstOrdersDTO;
+        if (shopId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Shop not found");
+        }
+
+        // Validate pagination
+        page = page == null ? 0 : Math.max(page, 0);
+
+        size = size == null
+                ? 10
+                : Math.min(Math.max(size, 1), 50);
+
+        // Normalize status
+        status = status == null || status.isBlank()
+                ? "ALL"
+                : status.trim().toUpperCase(Locale.ROOT);
+
+        // Normalize search
+        search = search == null
+                ? ""
+                : search.trim();
+
+        // Validate order status
+        Set<String> allowedStatuses = Set.of(
+                "ALL",
+                "PLACED",
+                "CONFIRMED",
+                "PROCESSING",
+                "READY_FOR_PICKUP",
+                "DELIVERED",
+                "CANCELLED");
+
+        if (!allowedStatuses.contains(status)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid order status");
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Order> orders = objOrderRepository.findShopOrdersByFilters(
+                shopId,
+                status,
+                search,
+                pageable);
+
+        return orders.map(this::convertToDTO);
     }
 
     // Accept an order
@@ -572,6 +622,11 @@ public class ShopkeeperServices {
         dto.setProductName(item.getProductName());
         dto.setQuantity(item.getQuantity());
         dto.setPrice(item.getPrice());
+        objProductRepository.findById(item.getProductId())
+                .ifPresent(product -> {
+                    dto.setProductImageUrl(product.getImageLink());
+                    
+                });
         BigDecimal total = item.getPrice().multiply(
                 BigDecimal.valueOf(item.getQuantity()));
         dto.setItemTotal(
@@ -674,8 +729,10 @@ public class ShopkeeperServices {
                         HttpStatus.NOT_FOUND,
                         "Shop not found"));
         shop.setIsActive(isActive);
-        if(isActive == true) shop.setStatus("open");
-        else shop.setStatus("closed");
+        if (isActive == true)
+            shop.setStatus("open");
+        else
+            shop.setStatus("closed");
         objShopRepository.save(shop);
         return isActive;
     }

@@ -8,18 +8,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.nearShop.java.controllers.ImageController;
 import com.nearShop.java.dto.OrderItemDTO;
@@ -29,6 +32,7 @@ import com.nearShop.java.dto.RequestDTO.UpdateCustomerProfileRequest;
 import com.nearShop.java.dto.ResponseDTO.CustomerProfileDTO;
 import com.nearShop.java.dto.ResponseDTO.MyOrderResponseDTO;
 import com.nearShop.java.dto.ResponseDTO.OrderItemResponseDTO;
+import com.nearShop.java.dto.ResponseDTO.customersMyOrders.PaginationResponseDTO;
 import com.nearShop.java.entity.Cart;
 import com.nearShop.java.entity.CartItem;
 import com.nearShop.java.entity.Category;
@@ -55,7 +59,6 @@ import jakarta.persistence.EntityNotFoundException;
 public class CustomerServices {
 
     private final PasswordEncoder passwordEncoder = null;
-
 
     @Autowired
     ShopRepository objShopRepository;
@@ -92,7 +95,7 @@ public class CustomerServices {
                 cat_id = subcat.get().getSubCategoryId();
             }
         }
-        
+
         return objProductRepository.searchProductsForCustomer(search, cat_id, shopId, pageable);
     }
 
@@ -106,7 +109,7 @@ public class CustomerServices {
     }
 
     public Page<Shop> getShopData(String shopSearch, String shopCategory, Long shopDistanceRange, Integer shopPage,
-            Integer shopSize, Double userLatitude, Double userLongitude,Long customerId) {
+            Integer shopSize, Double userLatitude, Double userLongitude, Long customerId) {
         // TODO Auto-generated method stub
         Pageable pageable = PageRequest.of(shopPage, shopSize);
         Optional<Category> cat = objcCategoryRepository.findByName(shopCategory);
@@ -116,11 +119,11 @@ public class CustomerServices {
         }
 
         return objShopRepository.fetchShopData(shopSearch, catId, shopDistanceRange, userLatitude, userLongitude,
-                pageable,customerId);
+                pageable, customerId);
     }
 
     public Map<Long, Integer> getCartQuantities(Long userId) {
-        Optional<Cart> cart = objCartRepository.getCartData( userId);
+        Optional<Cart> cart = objCartRepository.getCartData(userId);
 
         if (!cart.isPresent()) {
             return new HashMap<>();
@@ -136,11 +139,12 @@ public class CustomerServices {
 
         return result;
     }
+
     @Transactional
     public void placeOrder(Long userId, OrderRequestDTO orderRequest, Cart cart) {
         // TODO Auto-generated method stub
-        
-       try{
+
+        try {
             Order order = new Order();
 
             order.setUserId(userId);
@@ -154,54 +158,96 @@ public class CustomerServices {
             order.setCouponCode(orderRequest.getCouponCode());
             order.setTotalItems(orderRequest.getTotalItems());
 
-        order.setOrderDate(
-        orderRequest.getOrderDate() != null
-            ? orderRequest.getOrderDate()
-            : OffsetDateTime.now()
-        );
+            order.setOrderDate(
+                    orderRequest.getOrderDate() != null
+                            ? orderRequest.getOrderDate()
+                            : OffsetDateTime.now());
 
-    order.setOrderStatus("PLACED");
+            order.setOrderStatus("PLACED");
 
-    // Create Order Items
-    ArrayList<OrderItem> orderItems = new ArrayList<>();
+            // Create Order Items
+            ArrayList<OrderItem> orderItems = new ArrayList<>();
 
-    for (OrderItemDTO itemDTO : orderRequest.getItems()) {
+            for (OrderItemDTO itemDTO : orderRequest.getItems()) {
 
-        OrderItem orderItem = new OrderItem();
+                OrderItem orderItem = new OrderItem();
 
-        orderItem.setProductId(itemDTO.getProductId());
-        orderItem.setProductName(itemDTO.getProductName());
-        orderItem.setPrice(itemDTO.getPrice());
-        orderItem.setQuantity(itemDTO.getQuantity());
-        orderItem.setItemTotal(itemDTO.getItemTotal());
+                orderItem.setProductId(itemDTO.getProductId());
+                orderItem.setProductName(itemDTO.getProductName());
+                orderItem.setPrice(itemDTO.getPrice());
+                orderItem.setQuantity(itemDTO.getQuantity());
+                orderItem.setItemTotal(itemDTO.getItemTotal());
 
-        // Important: set parent order
-        orderItem.setOrder(order);
+                // Important: set parent order
+                orderItem.setOrder(order);
 
-        orderItems.add(orderItem);
+                orderItems.add(orderItem);
+            }
+
+            order.setItems(orderItems);
+
+            // Save order + order items
+            objOrderRepository.save(order);
+
+            // Clear cart after successful order
+            cart.getItems().clear();
+            objCartRepository.save(cart);
+        } catch (Exception e) {
+            throw new RuntimeException("Error occurred while placing the order: " + e.getMessage());
+        }
     }
 
-    order.setItems(orderItems);
-
-    // Save order + order items
-    objOrderRepository.save(order);
-
-    // Clear cart after successful order
-        cart.getItems().clear();
-    objCartRepository.save(cart);
-       }catch(Exception e){
-        throw new RuntimeException("Error occurred while placing the order: " + e.getMessage());
-       }
-    }
     @Transactional(readOnly = true)
-    public List<MyOrderResponseDTO> getMyOrders(Long userId) { 
-        // TODO Auto-generated method stub
-        List<Order> orders =
-                objOrderRepository.findByUserIdOrderByOrderDateDesc(userId);
+    public PaginationResponseDTO<MyOrderResponseDTO> getMyOrders(
+            Long userId,
+            int page,
+            int size,
+            String status,
+            String search,
+            String sort) {
 
-        return orders.stream()
-                .map(this::convertToDTO)
-                .toList();
+        if (page < 0 || size < 1 || size > 50) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid pagination parameters");
+        }
+
+        if (!Set.of(
+                "All",
+                "Active",
+                "Delivered",
+                "Cancelled").contains(status)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid order status");
+        }
+
+        if (!Set.of("newest", "oldest").contains(sort)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting parameter");
+        }
+
+        Sort.Direction direction = "oldest".equals(sort)
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, "orderDate", "id"));
+
+        Slice<MyOrderResponseDTO> orders = objOrderRepository.findCustomerOrders(
+                userId,
+                status,
+                search == null ? "" : search.trim(),
+                pageable).map(this::convertToDTO);
+
+        return new PaginationResponseDTO<>(
+                orders.getContent(),
+                orders.getNumber(),
+                orders.getSize(),
+                orders.isLast());
     }
 
     private MyOrderResponseDTO convertToDTO(Order order) {
@@ -214,8 +260,10 @@ public class CustomerServices {
 
         // Fetch shop name
         objShopRepository.findById(order.getShopId())
-                .ifPresent(shop -> {dto.setShopName(shop.getShopName());
-            dto.setShopProfileImage(shop.getLogoUrl());});
+                .ifPresent(shop -> {
+                    dto.setShopName(shop.getShopName());
+                    dto.setShopProfileImage(shop.getLogoUrl());
+                });
 
         dto.setSubtotal(order.getSubtotal());
         dto.setDiscount(order.getDiscount());
@@ -230,20 +278,18 @@ public class CustomerServices {
         dto.setOrderStatus(
                 order.getOrderStatus() == null
                         ? null
-                        : order.getOrderStatus().toString()
-        );
+                        : order.getOrderStatus().toString());
 
-        List<OrderItemResponseDTO> itemDTOs =
-                order.getItems().stream()
-                        .map(this::convertItemToDTO)
-                        .toList();
+        List<OrderItemResponseDTO> itemDTOs = order.getItems().stream()
+                .map(this::convertItemToDTO)
+                .toList();
 
         dto.setItems(itemDTOs);
 
         return dto;
     }
 
-     private OrderItemResponseDTO convertItemToDTO(OrderItem item) {
+    private OrderItemResponseDTO convertItemToDTO(OrderItem item) {
 
         OrderItemResponseDTO dto = new OrderItemResponseDTO();
 
@@ -253,20 +299,17 @@ public class CustomerServices {
         dto.setQuantity(item.getQuantity());
         dto.setPrice(item.getPrice());
         BigDecimal total = item.getPrice().multiply(
-        BigDecimal.valueOf(item.getQuantity())
-    );
+                BigDecimal.valueOf(item.getQuantity()));
         dto.setItemTotal(
-            
-                total
-        );
+
+                total);
 
         return dto;
     }
 
     private User getCustomer(Long customerId) {
         User user = objUserRepository.findById(customerId)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Customer not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
 
         // Adapt this check if your application uses a different
         // role/status representation.
@@ -285,8 +328,7 @@ public class CustomerServices {
                 user.getCity(),
                 user.getState(),
                 user.getPincode(),
-                user.getProfileImage()
-        );
+                user.getProfileImage());
     }
 
     @Transactional(readOnly = true)
@@ -300,7 +342,7 @@ public class CustomerServices {
             UpdateCustomerProfileRequest request) {
 
         User user = getCustomer(customerId);
-        
+
         if (request.dob() != null &&
                 request.dob().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(
@@ -314,7 +356,7 @@ public class CustomerServices {
         user.setCity(request.city());
         user.setState(request.state());
         user.setPincode(request.pincode());
-        if(request.profileImage()!=null){
+        if (request.profileImage() != null) {
             MultipartFile userImage = request.profileImage();
             String userImageUrl = objR2Service.uploadFile(userImage);
             user.setProfileImage(userImageUrl);

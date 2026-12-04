@@ -33,7 +33,7 @@ public class ShopApplicationResponseDTO {
     private String description;
 
     private LocalDateTime submittedDate;
-
+    private String logoUrl;
     private String status;
     private String appRejRemarks;
 

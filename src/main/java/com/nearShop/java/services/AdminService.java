@@ -86,6 +86,7 @@ public class AdminService {
         dto.setStatus(
                 application.getStatus());
         dto.setAppRejRemarks(application.getAppRejRemarks());
+        dto.setLogoUrl(application.getLogoUrl());
 
         
 

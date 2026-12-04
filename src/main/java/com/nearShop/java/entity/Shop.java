@@ -27,7 +27,7 @@ public class Shop {
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false, unique = true)
     private User owner;
 
     @Column(name = "opening_time", nullable = false)
