@@ -25,6 +25,7 @@ public class Shop {
     private Integer deliveryRange;
 
     private String description;
+    private String mobile;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false, unique = true)

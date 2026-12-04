@@ -90,7 +90,7 @@ public class CustomerController {
                 if (shop.getOwner() != null) {
                     User user = shop.getOwner();
                     shopDto.setEmail(user.getEmail());
-                    shopDto.setMobile(user.getMobile());
+                    // shopDto.setMobile(user.getMobile());
                 }
                 return shopDto;
             }).toList();

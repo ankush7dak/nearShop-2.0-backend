@@ -63,6 +63,7 @@ public class GoogleAuthService {
         .build();
     }
 
+    @SuppressWarnings("deprecation")
     public GoogleIdToken.Payload verifyToken(String token,String loginRole,HttpServletResponse response)
             throws GeneralSecurityException, IOException {
 
@@ -93,7 +94,7 @@ public class GoogleAuthService {
             User newUser = User.builder()
                     .email(payload.getEmail())
                     //.isMobileVerified(true)
-                    .status((loginRole == "shopkeeper") ? "PENDING" : "ACTIVE")
+                    .status("PENDING")
                     .createdAt(LocalDateTime.now())
                     .authProvider("Google")
                     .googleId(payload.getSubject())

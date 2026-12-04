@@ -132,6 +132,7 @@ public class ShopkeeperServices {
             shop.setLatitude(Double.parseDouble(shopDTO.getLatitude()));
             shop.setLongitude(Double.parseDouble(shopDTO.getLongitude()));
             shop.setIsActive(false);
+            shop.setMobile(shopDTO.getMobile());
             // Handle logo (optional)
             if (logo != null && !logo.isEmpty()) {
                 shop.setLogoUrl(objR2Service.uploadFile(logo));
@@ -363,6 +364,7 @@ public class ShopkeeperServices {
                 shop.setShopName(objShopProfileDTO.getShopDTO().getShopName());
                 shop.setProvidesDelivery(objShopProfileDTO.getShopDTO().getProvidesDelivery());
                 shop.setIsActive(objShopProfileDTO.getShopDTO().getIsActive());
+                shop.setMobile(objShopProfileDTO.getShopDTO().getMobile());
                 objShopRepository.save(shop);
             }
             return "Updated Successfully!!";
@@ -729,10 +731,10 @@ public class ShopkeeperServices {
                         HttpStatus.NOT_FOUND,
                         "Shop not found"));
         shop.setIsActive(isActive);
-        if (isActive == true)
-            shop.setStatus("open");
-        else
-            shop.setStatus("closed");
+        // if (isActive == true)
+        //     shop.setStatus("open");
+        // else
+        //     shop.setStatus("closed");
         objShopRepository.save(shop);
         return isActive;
     }

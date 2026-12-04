@@ -20,6 +20,9 @@ public class Category {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "alpha_code", nullable = false, unique = true, length = 50)
+private String alphaCode;
+
     // Automatically set createdAt timestamp
     @PrePersist
     protected void onCreate() {

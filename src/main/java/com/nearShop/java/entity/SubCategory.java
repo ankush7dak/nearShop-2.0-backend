@@ -29,6 +29,8 @@ public class SubCategory {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+     @Column(name = "alpha_code", nullable = false, unique = true, length = 50)
+private String alphaCode;
 
 
     // Auto set createdAt
