@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -304,31 +305,69 @@ public class ShopkeeperServices {
         }
     }
 
-    public ShopProfileDTO getShopProfile(ShopProfileDTO objShopProfileDTO, Long userId) {
-        // TODO Auto-generated method stub
-        Optional<User> user = objUserRepository.findById(userId);
-        Long shopId = objShopRepository.getShopId(userId);
-        Optional<Shop> shop = objShopRepository.findById(shopId);
-        UserDTO userDTO = new UserDTO();
-        ShopDTO shopDTO = new ShopDTO();
-        if (user.isPresent()) {
-            userDTO = objModelMapper.map(user.get(), UserDTO.class);
-            userDTO.setId(user.get().getId());
-        }
-        if (shop.isPresent()) {
-            Shop shop_ = shop.get();
-            objShopProfileDTO.setLogoUrl(shop_.getLogoUrl());
-            shopDTO = objModelMapper.map(shop_, ShopDTO.class);
-            if (null != shop_ && shop_.getCategory() != null) {
-                shopDTO.setCategoryName(shop_.getCategory().getName());
-                shopDTO.setId(shop_.getId());
-                shopDTO.setStatus(shop_.getStatus());
-            }
-        }
-        objShopProfileDTO.setShopDTO(shopDTO);
-        objShopProfileDTO.setUserDTO(userDTO);
+   public ShopProfileDTO getShopProfile(
+        ShopProfileDTO objShopProfileDTO,
+        Long userId) {
+
+    UserDTO userDTO = new UserDTO();
+    ShopDTO shopDTO = new ShopDTO();
+
+    // Validate user ID
+    if (userId == null) {
+        throw new IllegalArgumentException("User ID must not be null");
+    }
+
+    // Fetch user details
+    Optional<User> user = objUserRepository.findById(userId);
+
+    if (user.isPresent()) {
+        userDTO = objModelMapper.map(user.get(), UserDTO.class);
+        userDTO.setId(user.get().getId());
+    }
+
+    objShopProfileDTO.setUserDTO(userDTO);
+
+    // Fetch shop ID
+    Long shopId = objShopRepository.getShopId(userId);
+
+    // Shop not registered
+    if (shopId == null) {
+        objShopProfileDTO.setShopDTO(null);
+        objShopProfileDTO.setLogoUrl(null);
+
         return objShopProfileDTO;
     }
+
+    // Fetch shop details
+    Optional<Shop> shop = objShopRepository.findById(shopId);
+
+    // Shop entity does not exist
+    if (shop.isEmpty()) {
+        objShopProfileDTO.setShopDTO(null);
+        objShopProfileDTO.setLogoUrl(null);
+
+        return objShopProfileDTO;
+    }
+
+    Shop shop_ = shop.get();
+
+    shopDTO = objModelMapper.map(shop_, ShopDTO.class);
+
+    shopDTO.setId(shop_.getId());
+    shopDTO.setStatus(shop_.getStatus());
+    shopDTO.setExpectedReopenAt(shop_.getExpectedReopenAt());
+
+    if (shop_.getCategory() != null) {
+        shopDTO.setCategoryName(
+                shop_.getCategory().getName()
+        );
+    }
+
+    objShopProfileDTO.setLogoUrl(shop_.getLogoUrl());
+    objShopProfileDTO.setShopDTO(shopDTO);
+
+    return objShopProfileDTO;
+}
 
     public String updateShopProfile(HttpServletRequest req, ShopProfileDTO objShopProfileDTO) {
         // TODO Auto-generated method stub
@@ -382,6 +421,7 @@ public class ShopkeeperServices {
         if (shop.isPresent()) {
             objNavDTO.setIsActive(shop.get().getIsActive());
             objNavDTO.setShopName(shop.get().getShopName());
+            objNavDTO.setExpectedReopenAt(shop.get().getExpectedReopenAt());
         }
         return objNavDTO;
     }
@@ -724,19 +764,58 @@ public class ShopkeeperServices {
         return "Customer added to your shop successfully";
     }
 
-    public boolean updateShopStatus(Long shopId, boolean isActive) {
-        // TODO Auto-generated method stub
-        Shop shop = objShopRepository.findById(shopId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Shop not found"));
-        shop.setIsActive(isActive);
-        // if (isActive == true)
-        //     shop.setStatus("open");
-        // else
-        //     shop.setStatus("closed");
-        objShopRepository.save(shop);
-        return isActive;
+
+@Transactional
+public boolean updateShopStatus(
+        Long shopId,
+        boolean isActive,
+        LocalDateTime localDate) {
+
+    if (shopId == null) {
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Shop not found"
+        );
     }
+
+    Shop shop = objShopRepository.findById(shopId)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Shop not found"
+            ));
+
+    // Only approved shops can update their status
+    if (!"APPROVED".equalsIgnoreCase(shop.getStatus())) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Your shop is not approved"
+        );
+    }
+
+    // Validate expected reopening time
+    if (!isActive && localDate != null) {
+
+        LocalDateTime now =
+                LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
+
+        if (!localDate.isAfter(now)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reopening time must be in the future"
+            );
+        }
+    }
+
+    shop.setIsActive(isActive);
+
+    // Clear reopening time when shop opens
+    shop.setExpectedReopenAt(
+            isActive ? null : localDate
+    );
+
+    objShopRepository.save(shop);
+
+    return isActive;
+}
 
 }

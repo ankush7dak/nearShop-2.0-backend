@@ -59,6 +59,8 @@ public class Shop {
     private LocalDateTime createdAt;
     private String logoUrl;
     private String appRejRemarks;
+    @Column(name = "expected_reopen_at")
+private LocalDateTime expectedReopenAt;
     
 
     @PrePersist

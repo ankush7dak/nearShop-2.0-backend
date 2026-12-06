@@ -29,6 +29,7 @@ public class ShopDTO {
     private String status;
     private Boolean isActive;
     private String logoUrl;
+    private LocalDateTime expectedReopenAt;
 
     // getters and setters
 }

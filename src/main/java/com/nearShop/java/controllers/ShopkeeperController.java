@@ -2,6 +2,7 @@ package com.nearShop.java.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -391,18 +393,29 @@ public class ShopkeeperController {
         return ResponseEntity.ok(message);
     }
 
-    @PostMapping("/updateShopStatus")
-    public ResponseEntity<?> updateShopStatus(
-            @RequestParam boolean isActive,
-            HttpServletRequest req) {
-        Long userId = objNearShopUtility.getUserIdUsingRequest(req);
-        Long shopId = objShopRepository.getShopId(userId);
-        boolean message = objShopkeeperServices.updateShopStatus(
-                shopId,
-                isActive);
+  @PostMapping("/updateShopStatus")
+public ResponseEntity<?> updateShopStatus(
+        @RequestParam boolean isActive,
 
-        return ResponseEntity.ok(message);
-    }
+        @RequestParam(required = false)
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+        LocalDateTime dateTime,
+
+        HttpServletRequest req) {
+
+    Long userId = objNearShopUtility
+            .getUserIdUsingRequest(req);
+
+    Long shopId = objShopRepository.getShopId(userId);
+
+    boolean status = objShopkeeperServices.updateShopStatus(
+            shopId,
+            isActive,
+            dateTime
+    );
+
+    return ResponseEntity.ok(status);
+}
 
     private Long getUserId(HttpServletRequest request) {
         // if (authentication == null
