@@ -13,5 +13,5 @@ public class AddProductDTO {
     private BigDecimal cost;
     private Integer stock;
     private String weight;
-    private boolean isAvailable;
+    private Boolean isAvailable;
 }

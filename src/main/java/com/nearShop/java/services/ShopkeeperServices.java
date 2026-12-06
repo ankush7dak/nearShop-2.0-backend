@@ -214,7 +214,7 @@ public class ShopkeeperServices {
         Optional<Shop> shop = objShopRepository.findById(shopId);
         product.setName(addProductDTO.getName());
         product.setPrice(addProductDTO.getPrice());
-        product.setIsAvailable(addProductDTO.isAvailable());
+        product.setIsAvailable(addProductDTO.getIsAvailable());
         product.setShop(shop.get());
         product.setStock(addProductDTO.getStock());
         product.setWeight(addProductDTO.getWeight());
