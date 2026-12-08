@@ -77,11 +77,12 @@ public class CustomerController {
             @RequestParam Integer shopPage,
             @RequestParam Integer shopSize,
             @RequestParam Double userLatitude,
-            @RequestParam Double userLongitude) {
+            @RequestParam Double userLongitude,
+            @RequestParam Boolean searchLinkedShop) {
         try {
             Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
             Page<Shop> shops = objCustomerServices.getShopData(shopSearch, shopCategory, shopDistanceRange, shopPage,
-                    shopSize, userLatitude, userLongitude, customerId);
+                    shopSize, userLatitude, userLongitude, customerId,searchLinkedShop);
             List<ShopDTO> shopDtoList = shops.getContent().stream().map(shop -> {
                 ShopDTO shopDto = objModelMapper.map(shop, ShopDTO.class);
                 // Optional<Category> category =

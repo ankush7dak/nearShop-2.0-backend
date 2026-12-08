@@ -107,6 +107,68 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
         Pageable pageable,
         Long customerId
     );
+    @Query(
+        value = """
+            SELECT s.*,
+                (6371 * ACOS(
+                    COS(RADIANS(?4)) *
+                    COS(RADIANS(s.latitude)) *
+                    COS(RADIANS(s.longitude) - RADIANS(?5)) +
+                    SIN(RADIANS(?4)) *
+                    SIN(RADIANS(s.latitude))
+                )) AS distance
+            FROM nearshop.shops s
+            WHERE
+                (?1 IS NULL OR
+                    LOWER(s.shop_name) LIKE
+                    LOWER(CONCAT('%', ?1, '%')))
+                AND (?2 IS NULL OR s.category_id = ?2)
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM nearshop.customer_shop cs
+                    WHERE cs.shop_id = s.id
+                      AND cs.customer_id = ?6
+                )
+            HAVING distance <= ?3
+            ORDER BY distance
+            """,
+        countQuery = """
+            SELECT COUNT(*)
+            FROM (
+                SELECT s.id,
+                    (6371 * ACOS(
+                        COS(RADIANS(?4)) *
+                        COS(RADIANS(s.latitude)) *
+                        COS(RADIANS(s.longitude) - RADIANS(?5)) +
+                        SIN(RADIANS(?4)) *
+                        SIN(RADIANS(s.latitude))
+                    )) AS distance
+                FROM nearshop.shops s
+                WHERE
+                    (?1 IS NULL OR
+                        LOWER(s.shop_name) LIKE
+                        LOWER(CONCAT('%', ?1, '%')))
+                    AND (?2 IS NULL OR s.category_id = ?2)
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM nearshop.customer_shop cs
+                        WHERE cs.shop_id = s.id
+                          AND cs.customer_id = ?6
+                    )
+            ) AS temp
+            WHERE distance <= ?3
+            """,
+        nativeQuery = true
+    )
+    public Page<Shop> fetchShopDataUnlinked(
+        String shopSearch,
+        Long catId,
+        Long shopDistanceRange,
+        Double userLatitude,
+        Double userLongitude,
+        Pageable pageable,
+        Long customerId
+    );
 
     List<Shop> findByOwner_Id(Long userId);
     @Query(value = "select * from nearshop.shops where status = ?1  ", nativeQuery = true)

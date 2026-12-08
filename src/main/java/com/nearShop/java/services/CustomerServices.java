@@ -109,7 +109,7 @@ public class CustomerServices {
     }
 
     public Page<Shop> getShopData(String shopSearch, String shopCategory, Long shopDistanceRange, Integer shopPage,
-            Integer shopSize, Double userLatitude, Double userLongitude, Long customerId) {
+            Integer shopSize, Double userLatitude, Double userLongitude, Long customerId ,Boolean searchLinkedShop) {
         // TODO Auto-generated method stub
         Pageable pageable = PageRequest.of(shopPage, shopSize);
         Optional<Category> cat = objcCategoryRepository.findByName(shopCategory);
@@ -118,7 +118,12 @@ public class CustomerServices {
             catId = cat.get().getId();
         }
 
-        return objShopRepository.fetchShopData(shopSearch, catId, shopDistanceRange, userLatitude, userLongitude,
+        if(searchLinkedShop){
+            return objShopRepository.fetchShopData(shopSearch, catId, shopDistanceRange, userLatitude, userLongitude,
+                pageable, customerId);
+        }
+
+        return objShopRepository.fetchShopDataUnlinked(shopSearch, catId, shopDistanceRange, userLatitude, userLongitude,
                 pageable, customerId);
     }
 
