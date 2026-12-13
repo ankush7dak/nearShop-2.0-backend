@@ -2,6 +2,7 @@ package com.nearShop.java.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -279,12 +282,19 @@ public class ShopkeeperController {
     }
 
     @GetMapping("/customers")
-    public ResponseEntity<List<CustomerDTO>> getMyCustomers(
-            HttpServletRequest request) {
+    public ResponseEntity<?> getMyCustomers(
+            HttpServletRequest request,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size,
+        @RequestParam(defaultValue = "") String search) {
 
         Long userId = objNearShopUtility.getUserIdUsingRequest(request);
+         Pageable pageable = PageRequest.of(
+        page,
+        Math.min(size, 10)
+    );
 
-        List<CustomerDTO> customers = objShopkeeperServices.getCustomers(userId);
+        Page<CustomerDTO> customers = objShopkeeperServices.getCustomers(userId,search,pageable);
 
         return ResponseEntity.ok(customers);
     }

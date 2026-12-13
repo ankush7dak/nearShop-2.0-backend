@@ -12,11 +12,16 @@ import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/notifications")
 public class NotificationController {
-
+private static final Logger log =
+    LoggerFactory.getLogger(
+        NotificationController.class
+    );
     private final NotificationService service;
 
     private final NotificationDeviceService deviceService;
@@ -45,16 +50,55 @@ public class NotificationController {
     }
 
     @PostMapping("/register-device")
-    public void registerDevice(
-            @RequestBody DeviceRegistrationDTO dto,
-            Authentication auth
-    ) {
+public Map<String, Object> registerDevice(
+        @RequestBody DeviceRegistrationDTO dto,
+        Authentication auth
+) {
+
+    log.info(
+        "NotificationController.registerDevice: IN"
+    );
+
+    try {
+
+        Long currentUserId = userId(auth);
+
+        log.info(
+            "NotificationController.registerDevice: userId={} platform={}",
+            currentUserId,
+            dto.platform()
+        );
 
         deviceService.registerDevice(
-            userId(auth), dto
+            currentUserId,
+            dto
+        );
+
+        log.info(
+            "NotificationController.registerDevice: SUCCESS"
+        );
+
+        return Map.of(
+            "success", true,
+            "message", "Device registered successfully"
+        );
+
+    } catch (RuntimeException e) {
+
+        log.error(
+            "NotificationController.registerDevice: FAILED",
+            e
+        );
+
+        throw e;
+
+    } finally {
+
+        log.info(
+            "NotificationController.registerDevice: OUT"
         );
     }
-
+}
     @PostMapping("/unregister-device")
     public void unregisterDevice(
             @RequestBody Map<String, String> body,

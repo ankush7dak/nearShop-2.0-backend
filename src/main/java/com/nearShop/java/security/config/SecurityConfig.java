@@ -129,7 +129,8 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                 "/auth/**",
                 "/api/shop/**",
                 "/api/customer/**",
-                "/api/admin/**"
+                "/api/admin/**",
+                "/api/notifications/**"
             ).permitAll()
 
             // Role-based endpoints

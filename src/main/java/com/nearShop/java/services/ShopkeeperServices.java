@@ -684,33 +684,20 @@ public class ShopkeeperServices {
         return dto;
     }
 
-    public List<CustomerDTO> getCustomers(Long userId) {
-        // TODO Auto-generated method stub
-        Long shopId = objShopRepository.getShopId(userId);
+   public Page<CustomerDTO> getCustomers(
+        Long userId,
+        String search,
+        Pageable pageable
+) {
 
-        List<CustomerDTO> mappings = objCustomerShopRepository.findCustomersByShopId(shopId);
-        return mappings;
-        // return mappings.stream()
-        // .map(mapping -> {
-        // User customer = objUserRepository
-        // .findById(mapping.getCustomerId())
-        // .orElseThrow(() ->
-        // new RuntimeException(
-        // "Customer not found: "
-        // + mapping.getCustomerId()
-        // )
-        // );
+    Long shopId = objShopRepository.getShopId(userId);
 
-        // return new CustomerDTO(
-        // customer.getId(),
-        // customer.getName(),
-        // customer.getMobile(),
-        // customer.getEmail(),
-        // null
-        // );
-        // })
-        // .toList();
-    }
+    return objCustomerShopRepository.findCustomersByShopId(
+            shopId,
+            search,
+            pageable
+    );
+}
 
     public CustomerDTO searchCustomer(Long customerId) {
 
@@ -773,7 +760,7 @@ public class ShopkeeperServices {
                 "New Customer Joined!",
                 "A new customer has connected with your shop.",
                 customerId,
-                "/shopkeeper/my-customers",
+                "/shopkeeper/mycustomers",
                 "NEW_CUSTOMER:" + mapping.getId()
 
         );
