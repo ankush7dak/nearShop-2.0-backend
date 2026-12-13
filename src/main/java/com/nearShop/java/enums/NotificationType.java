@@ -1,0 +1,25 @@
+package com.nearShop.java.enums;
+
+public enum NotificationType {
+
+    NEW_ORDER,
+    ORDER_ACCEPTED,
+    ORDER_REJECTED,
+    ORDER_PROCESSING,
+    READY_FOR_PICKUP,
+    ORDER_DELIVERED,
+    ORDER_CANCELLED,
+
+    NEW_CUSTOMER,
+    ADDED_TO_SHOP,
+
+    SHOP_APPROVED,
+    SHOP_REJECTED,
+    SHOP_APPLICATION_RECEIVED,
+
+    LOW_STOCK,
+    ORDER_REMINDER,
+
+    ANNOUNCEMENT,
+    SYSTEM_NOTIFICATION
+}
