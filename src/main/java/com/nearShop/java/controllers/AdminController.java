@@ -37,9 +37,9 @@ public class AdminController {
      @PostMapping("/shop-applications/{id}/{action}")
     public String updateStatus(
         HttpServletRequest req,
-        @PathVariable Long id,
-        @PathVariable String action,
-        @RequestParam String remark) {
+        @PathVariable("id") Long id,
+        @PathVariable("action") String action,
+        @RequestParam("remark") String remark) {
 
 
         return adminService.updateStatus(id,action,remark,req);

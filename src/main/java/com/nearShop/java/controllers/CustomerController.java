@@ -71,14 +71,14 @@ public class CustomerController {
 
     @GetMapping("/getShopData")
     ResponseEntity<?> getShopData(HttpServletRequest req,
-            @RequestParam Long shopDistanceRange,
-            @RequestParam String shopSearch,
-            @RequestParam String shopCategory,
-            @RequestParam Integer shopPage,
-            @RequestParam Integer shopSize,
-            @RequestParam Double userLatitude,
-            @RequestParam Double userLongitude,
-            @RequestParam Boolean searchLinkedShop) {
+            @RequestParam(name = "shopDistanceRange", defaultValue = "5") Long shopDistanceRange,
+@RequestParam(name = "shopSearch", defaultValue = "") String shopSearch,
+@RequestParam(name = "shopCategory", required = false) String shopCategory,
+@RequestParam(name = "shopPage", defaultValue = "0") Integer shopPage,
+@RequestParam(name = "shopSize", defaultValue = "10") Integer shopSize,
+@RequestParam(name = "userLatitude") Double userLatitude,
+@RequestParam(name = "userLongitude") Double userLongitude,
+@RequestParam(name = "searchLinkedShop", defaultValue = "false") Boolean searchLinkedShop) {
         try {
             Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
             Page<Shop> shops = objCustomerServices.getShopData(shopSearch, shopCategory, shopDistanceRange, shopPage,
@@ -103,11 +103,11 @@ public class CustomerController {
 
     @GetMapping("/getShopProducts")
     ResponseEntity<?> getShopProducts(HttpServletRequest req,
-            @RequestParam Long shopId,
-            @RequestParam Integer page,
-            @RequestParam Integer size,
-            @RequestParam String search,
-            @RequestParam String category) {
+           @RequestParam(value = "shopId") Long shopId,
+@RequestParam(value = "page", defaultValue = "0") Integer page,
+@RequestParam(value = "size", defaultValue = "10") Integer size,
+@RequestParam(value = "search", defaultValue = "") String search,
+@RequestParam(value = "category", defaultValue = "") String category) {
         try {
             ShopInventoryDataDTO objShopInventoryDataDTO = new ShopInventoryDataDTO();
             Page<Product> lstProductPage = objCustomerServices.getProductsForShopId(page, size, search, category,
@@ -130,7 +130,7 @@ public class CustomerController {
 
     @GetMapping("/getSelectedShopSubCategories")
     public ResponseEntity<?> getSelectedShopSubCategories(HttpServletRequest request,
-            @RequestParam Long shopId) {
+            @RequestParam(value = "shopId") Long shopId) {
         try {
             // Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -145,7 +145,7 @@ public class CustomerController {
 
     @GetMapping("/getCartQuantities")
     public ResponseEntity<?> getCartQuantities(HttpServletRequest req,
-            @RequestParam Long shopId) {
+            @RequestParam(value = "shopId") Long shopId) {
         Long userId = objNearShopUtility.getUserIdUsingRequest(req); // from session/JWT
 
         Map<Long, Integer> data = objCustomerServices.getCartQuantities(userId);
@@ -186,20 +186,20 @@ public class CustomerController {
         }
     }
 
-    @GetMapping("/healthStatus")
-    public ResponseEntity<?> healthStatus(HttpServletRequest req) {
-        try {
+    // @GetMapping("/healthStatus")
+    // public ResponseEntity<?> healthStatus(HttpServletRequest req) {
+    //     try {
 
-            return ResponseEntity.ok("Good");
+    //         return ResponseEntity.ok("Good");
 
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Error");
-        }
-    }
+    //     } catch (Exception e) {
+    //         return ResponseEntity.status(500).body("Error");
+    //     }
+    // }
 
     @PostMapping("/deleteCartItems")
     ResponseEntity<?> deleteCartItems(HttpServletRequest req,
-            @RequestParam Long shopId) {
+            @RequestParam(value = "shopId") Long shopId) {
         try {
             Long userId = objNearShopUtility.getUserIdUsingRequest(req);
             Optional<Cart> cart = objCartRepository.getCartData(userId);
@@ -215,10 +215,10 @@ public class CustomerController {
 
     @PostMapping("/addOrDeleteToCart")
     ResponseEntity<?> addOrDeleteToCart(HttpServletRequest req,
-            @RequestParam Long shopId,
-            @RequestParam Long productId,
-            @RequestParam Double productPrice,
-            @RequestParam String cartTask) {
+            @RequestParam(value = "shopId") Long shopId,
+@RequestParam(value = "productId") Long productId,
+@RequestParam(value = "productPrice") Double productPrice,
+@RequestParam(value = "cartTask") String cartTask) {
         try {
             Long userId = objNearShopUtility.getUserIdUsingRequest(req);
             Integer isCartPresent = objCartRepository.isCartAvailable(userId);

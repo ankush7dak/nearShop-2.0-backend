@@ -307,8 +307,8 @@ public class AuthController {
     @PostMapping("/google/verify")
     public ResponseEntity<?> verifyGoogle(
             @RequestBody GoogleLoginRequest request,
-            @RequestParam String role,
-            HttpServletResponse response) {
+@RequestParam(name = "role") String role,
+HttpServletResponse response) {
             
                    final ErrorMessageDTO objErrorMessageDTO = new ErrorMessageDTO();
       

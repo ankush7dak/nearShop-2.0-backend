@@ -284,9 +284,9 @@ public class ShopkeeperController {
     @GetMapping("/customers")
     public ResponseEntity<?> getMyCustomers(
             HttpServletRequest request,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "10") int size,
-        @RequestParam(defaultValue = "") String search) {
+        @RequestParam(value = "page",defaultValue = "0") int page,
+        @RequestParam(value = "size",defaultValue = "10") int size,
+        @RequestParam(value = "search" ,defaultValue = "") String search) {
 
         Long userId = objNearShopUtility.getUserIdUsingRequest(request);
          Pageable pageable = PageRequest.of(
@@ -303,13 +303,13 @@ public class ShopkeeperController {
     public ResponseEntity<Page<MyOrderResponseDTO>> getMyOrders(
             HttpServletRequest request,
 
-            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
 
-            @RequestParam(defaultValue = "10") Integer size,
+@RequestParam(value = "size", defaultValue = "10") Integer size,
 
-            @RequestParam(defaultValue = "ALL") String status,
+@RequestParam(value = "status", defaultValue = "ALL") String status,
 
-            @RequestParam(defaultValue = "") String search) {
+@RequestParam(value = "search", defaultValue = "") String search) {
 
         Long userId = objNearShopUtility
                 .getUserIdUsingRequest(request);
@@ -326,7 +326,7 @@ public class ShopkeeperController {
 
     @GetMapping("/searchCustomer")
     public ResponseEntity<CustomerDTO> searchCustomer(
-            @RequestParam Long customerId) {
+            @RequestParam("customerId") Long customerId) {
 
         CustomerDTO customer = objShopkeeperServices.searchCustomer(customerId);
 
@@ -336,7 +336,7 @@ public class ShopkeeperController {
     // PATCH /api/shopkeeper/orders/{orderId}/accept
     @PostMapping("/{orderId}/accept")
     public Order acceptOrder(
-            @PathVariable Long orderId,
+@PathVariable(value = "orderId") Long orderId,
             HttpServletRequest request) {
 
         Long userId = objNearShopUtility.getUserIdUsingRequest(request);
@@ -346,7 +346,7 @@ public class ShopkeeperController {
     // PATCH /api/shopkeeper/orders/{orderId}/reject
     @PostMapping("/{orderId}/reject")
     public Order rejectOrder(
-            @PathVariable Long orderId,
+            @PathVariable("orderId") Long orderId,
             HttpServletRequest request) {
 
         Long userId = objNearShopUtility.getUserIdUsingRequest(request);
@@ -356,8 +356,8 @@ public class ShopkeeperController {
     // PATCH /api/shopkeeper/orders/{orderId}/status
     @PostMapping("/{orderId}/status")
     public Order updateOrderStatus(
-            @PathVariable Long orderId,
-            @RequestParam String status,
+            @PathVariable("orderId") Long orderId,
+            @RequestParam("status") String status,
             HttpServletRequest request) {
 
         Long userId = objNearShopUtility.getUserIdUsingRequest(request);
@@ -379,7 +379,7 @@ public class ShopkeeperController {
 
     @PostMapping("/addNewCustomer")
     public ResponseEntity<?> addNewCustomer(
-            @RequestParam Long customerId,
+            @RequestParam("customerId") Long customerId,
             HttpServletRequest req) {
         Long userId = objNearShopUtility.getUserIdUsingRequest(req);
         Long shopId = objShopRepository.getShopId(userId);
@@ -392,7 +392,7 @@ public class ShopkeeperController {
 
     @PostMapping("/addNewCustomer/{shopId}")
     public ResponseEntity<?> addNewCustomer1(
-            @PathVariable Long shopId,
+            @PathVariable("shopId") Long shopId,
             HttpServletRequest req) {
         Long customerId = objNearShopUtility.getUserIdUsingRequest(req);
         // Long shopId = objShopRepository.getShopId(userId);
@@ -405,7 +405,7 @@ public class ShopkeeperController {
 
   @PostMapping("/updateShopStatus")
 public ResponseEntity<?> updateShopStatus(
-        @RequestParam boolean isActive,
+        @RequestParam("isActive") boolean isActive,
 
         @RequestParam(required = false)
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
