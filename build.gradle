@@ -75,11 +75,7 @@ dependencies {
 }
 	
 }
-tasks.withType(JavaCompile).configureEach {
-    if (!options.compilerArgs.contains('-parameters')) {
-        options.compilerArgs.add('-parameters')
-    }
-}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
