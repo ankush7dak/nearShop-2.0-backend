@@ -39,6 +39,7 @@ import com.nearShop.java.dto.ShopSubCategoryDTO;
 import com.nearShop.java.dto.RequestDTO.NavDTO;
 import com.nearShop.java.dto.RequestDTO.UpdateOrderStatusRequest;
 import com.nearShop.java.dto.ResponseDTO.CustomerDTO;
+import com.nearShop.java.dto.ResponseDTO.MyCustomersDTO;
 import com.nearShop.java.dto.ResponseDTO.MyOrderResponseDTO;
 import com.nearShop.java.dto.ResponseDTO.ShopInventoryDataDTO;
 import com.nearShop.java.dto.ResponseDTO.ShopProfileDTO;
@@ -295,8 +296,12 @@ public class ShopkeeperController {
     );
 
         Page<CustomerDTO> customers = objShopkeeperServices.getCustomers(userId,search,pageable);
+        String customerTotalCount = objShopkeeperServices.getcustomerTotalCount(userId);
+        MyCustomersDTO myCustomersDTO = new MyCustomersDTO();
+        myCustomersDTO.setCustomerDTO(customers);
+        myCustomersDTO.setCustomerTotalCount(customerTotalCount);
 
-        return ResponseEntity.ok(customers);
+        return ResponseEntity.ok(myCustomersDTO);
     }
 
     @GetMapping("/orders")

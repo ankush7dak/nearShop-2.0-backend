@@ -814,4 +814,11 @@ public class ShopkeeperServices {
         return isActive;
     }
 
+    public String getcustomerTotalCount(Long userId) {
+        // TODO Auto-generated method stub
+        Long shopId = objShopRepository.getShopId(userId);
+        String customerTotalCount = objCustomerShopRepository.getCustomerTotalCount(shopId);
+        return customerTotalCount;
+          }
+
 }

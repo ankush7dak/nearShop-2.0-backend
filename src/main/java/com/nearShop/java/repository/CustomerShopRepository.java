@@ -73,4 +73,10 @@ public interface CustomerShopRepository
             )
             """)
     Page<CustomerDTO> findCustomersByShopId(Long shopId, String search, Pageable pageable);
+    @Query(value = """
+        SELECT CAST(COUNT(*) AS CHAR)
+        FROM customer_shop cs
+        WHERE cs.shop_id = :shopId
+        """, nativeQuery = true)
+    String getCustomerTotalCount(@Param("shopId") Long shopId);
 }
