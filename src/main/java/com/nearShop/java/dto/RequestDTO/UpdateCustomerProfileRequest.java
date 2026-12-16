@@ -35,6 +35,7 @@ public record UpdateCustomerProfileRequest(
             message = "PIN code must contain six digits"
         )
         String pincode,
+        String phone,
 
         MultipartFile profileImage
 

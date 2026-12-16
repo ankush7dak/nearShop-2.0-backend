@@ -27,7 +27,7 @@ public class User {
     private String name;
 
     // Login field
-    @Column(unique = true, nullable = true, length = 15)
+    @Column(unique = false, nullable = true, length = 15)
     private String mobile;
 
     @Column(nullable = true)

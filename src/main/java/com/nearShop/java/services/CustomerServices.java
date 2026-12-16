@@ -984,6 +984,7 @@ public class CustomerServices {
             user.setCity(request.city());
             user.setState(request.state());
             user.setPincode(request.pincode());
+            user.setMobile(request.phone());
             if (request.profileImage() != null) {
                 MultipartFile userImage = request.profileImage();
                 log.info("updateProfile: uploading profile image | customerId={}", customerId);
