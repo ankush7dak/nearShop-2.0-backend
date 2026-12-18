@@ -14,4 +14,5 @@ public class OrderItemResponseDTO {
     private BigDecimal price;
     private BigDecimal itemTotal;
     private String productImageUrl;
+    private String description;
 }

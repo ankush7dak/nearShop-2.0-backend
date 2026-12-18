@@ -900,6 +900,12 @@ public class CustomerServices {
         dto.setProductName(item.getProductName());
         dto.setQuantity(item.getQuantity());
         dto.setPrice(item.getPrice());
+        objProductRepository.findById(item.getProductId())
+                .ifPresent(product -> {
+                    dto.setProductImageUrl(product.getImageLink());
+                    dto.setDescription(product.getDescription());
+
+                });
         BigDecimal total = item.getPrice().multiply(
                 BigDecimal.valueOf(item.getQuantity()));
         dto.setItemTotal(total);

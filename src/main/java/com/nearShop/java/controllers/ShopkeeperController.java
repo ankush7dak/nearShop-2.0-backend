@@ -107,11 +107,12 @@ public class ShopkeeperController {
             @RequestParam("page") Integer page,
             @RequestParam("size") Integer size,
             @RequestParam("search") String search,
-            @RequestParam("category") String category) {
+            @RequestParam("category") String category,
+            @RequestParam("enDsFilter") String enDsFilter) {
         ShopInventoryDataDTO objShopInventoryDataDTO = new ShopInventoryDataDTO();
         try {
             Long userId = objNearShopUtility.getUserIdUsingRequest(req);
-            Page<Product> productPage = objShopkeeperServices.getInventory(page, size, search, category, userId);
+            Page<Product> productPage = objShopkeeperServices.getInventory(page, size, search, category,enDsFilter, userId);
             List<ProductDTO> productDTOList = productPage.getContent().stream().map(product -> {
                 ProductDTO dto = objModelMapper.map(product, ProductDTO.class);
                 dto.setShopId(product.getShop().getId());

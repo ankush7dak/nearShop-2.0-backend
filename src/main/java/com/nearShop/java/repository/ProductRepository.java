@@ -28,15 +28,32 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             WHERE
             (?1 IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', ?1, '%')))
             AND
-            (?2 IS NULL OR p.shop_sub_category_id = ?2 OR p.sub_category_id = ?2) and p.shop_id = ?3
+            (?2 IS NULL OR p.shop_sub_category_id = ?2 OR p.sub_category_id = ?2) and p.shop_id = ?3 and p.is_available = ?4
             """, countQuery = """
             SELECT COUNT(*) FROM products p
             WHERE
             (?1 IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', ?1, '%')))
             AND
             (?2 IS NULL OR p.shop_sub_category_id = ?2 OR p.sub_category_id = ?2) and p.shop_id = ?3
+            and p.is_available = ?4
             """, nativeQuery = true)
-    public Page<Product> searchProducts(String search, Long category ,Long shopId,Pageable pageable);
+    public Page<Product> searchProducts(String search, Long category ,Long shopId, boolean is_available,Pageable pageable);
+
+     @Query(value = """
+            SELECT * FROM products p
+            WHERE
+            (?1 IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', ?1, '%')))
+            AND
+            (?2 IS NULL OR p.shop_sub_category_id = ?2 OR p.sub_category_id = ?2) and p.shop_id = ?3 
+            """, countQuery = """
+            SELECT COUNT(*) FROM products p
+            WHERE
+            (?1 IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', ?1, '%')))
+            AND
+            (?2 IS NULL OR p.shop_sub_category_id = ?2 OR p.sub_category_id = ?2) and p.shop_id = ?3
+            
+            """, nativeQuery = true)
+    public Page<Product> searchProductsAll(String search, Long category ,Long shopId,Pageable pageable);
 
     @Query(value = """
     select p.* from nearshop.products p, nearshop.cart_items ci where p.product_id = ci.product_id and ci.cart_id = ?1       

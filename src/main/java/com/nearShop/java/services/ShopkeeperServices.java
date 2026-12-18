@@ -406,6 +406,8 @@ public class ShopkeeperServices {
                 shop.setProvidesDelivery(objShopProfileDTO.getShopDTO().getProvidesDelivery());
                 shop.setIsActive(objShopProfileDTO.getShopDTO().getIsActive());
                 shop.setMobile(objShopProfileDTO.getShopDTO().getMobile());
+                shop.setLatitude(Double.valueOf(objShopProfileDTO.getShopDTO().getLatitude()));
+                shop.setLongitude(Double.valueOf(objShopProfileDTO.getShopDTO().getLongitude()));
                 objShopRepository.save(shop);
             }
             return "Updated Successfully!!";
@@ -428,7 +430,7 @@ public class ShopkeeperServices {
         return objNavDTO;
     }
 
-    public Page<Product> getInventory(Integer page, Integer size, String search, String category, Long userId) {
+    public Page<Product> getInventory(Integer page, Integer size, String search, String category,String enDsFilter, Long userId) {
         // TODO Auto-generated method stub
         Long shopId = objShopRepository.getShopId(userId);
         Pageable pageable = PageRequest.of(page, size, Sort.by("price").ascending());
@@ -442,8 +444,10 @@ public class ShopkeeperServices {
                 cat_id = subcat.get().getSubCategoryId();
             }
         }
-
-        return objProductRepository.searchProducts(search, cat_id, shopId, pageable);
+        if(enDsFilter.equals("")) 
+                    return objProductRepository.searchProductsAll(search, cat_id, shopId, pageable);
+ 
+        return objProductRepository.searchProducts(search, cat_id, shopId,enDsFilter.equals("1") ? true:false, pageable);
     }
 
     // @Transactional(readOnly = true)
@@ -626,7 +630,7 @@ public class ShopkeeperServices {
 
         // Fetch shop name
         objShopRepository.findById(order.getShopId())
-                .ifPresent(shop -> {
+                .ifPresent(shop -> {    
                     dto.setShopName(shop.getShopName());
                     dto.setShopProfileImage(shop.getLogoUrl());
                 });
@@ -673,6 +677,7 @@ public class ShopkeeperServices {
         objProductRepository.findById(item.getProductId())
                 .ifPresent(product -> {
                     dto.setProductImageUrl(product.getImageLink());
+                    dto.setDescription(product.getDescription());
 
                 });
         BigDecimal total = item.getPrice().multiply(
