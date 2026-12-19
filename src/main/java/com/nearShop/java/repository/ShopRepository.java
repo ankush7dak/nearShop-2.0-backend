@@ -61,6 +61,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
                     LOWER(s.shop_name) LIKE
                     LOWER(CONCAT('%', ?1, '%')))
                 AND (?2 IS NULL OR s.category_id = ?2)
+                AND s.status = 'APPROVED'
                 AND EXISTS (
                     SELECT 1
                     FROM nearshop.customer_shop cs
@@ -87,6 +88,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
                         LOWER(s.shop_name) LIKE
                         LOWER(CONCAT('%', ?1, '%')))
                     AND (?2 IS NULL OR s.category_id = ?2)
+                   AND s.status = 'APPROVED'
                     AND EXISTS (
                         SELECT 1
                         FROM nearshop.customer_shop cs
@@ -94,7 +96,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
                           AND cs.customer_id = ?6
                     )
             ) AS temp
-            WHERE distance <= ?3
+            WHERE distance <= ?3 
             """,
         nativeQuery = true
     )
@@ -123,6 +125,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
                     LOWER(s.shop_name) LIKE
                     LOWER(CONCAT('%', ?1, '%')))
                 AND (?2 IS NULL OR s.category_id = ?2)
+                  AND s.status = 'APPROVED'
                 AND NOT EXISTS (
                     SELECT 1
                     FROM nearshop.customer_shop cs
@@ -149,6 +152,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
                         LOWER(s.shop_name) LIKE
                         LOWER(CONCAT('%', ?1, '%')))
                     AND (?2 IS NULL OR s.category_id = ?2)
+                      AND s.status = 'APPROVED'
                     AND NOT EXISTS (
                         SELECT 1
                         FROM nearshop.customer_shop cs
