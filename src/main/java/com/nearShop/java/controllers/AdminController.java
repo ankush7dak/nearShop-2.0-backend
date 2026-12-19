@@ -29,7 +29,7 @@ public class AdminController {
     @GetMapping("/shop-applications")
     @PreAuthorize("hasAuthority('admin')")
     public List<ShopApplicationResponseDTO> getAllApplications(
-        @RequestParam String activeFilter) {
+        @RequestParam("activeFilter") String activeFilter) {
 
         return adminService.getAllApplications(activeFilter);
     }

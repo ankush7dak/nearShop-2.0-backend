@@ -5,7 +5,7 @@ import com.nearShop.java.dto.admin.ShopApplicationResponseDTO;
 import com.nearShop.java.entity.Shop;
 
 import com.nearShop.java.entity.User;
-
+import com.nearShop.java.enums.NotificationType;
 import com.nearShop.java.repository.ShopRepository;
 import com.nearShop.java.repository.UserRepository;
 import com.nearShop.java.utilities.NearShopUtility;
@@ -31,6 +31,8 @@ public class AdminService {
     private NearShopUtility objnearshShopUtility;
     @Autowired
     private UserRepository objuUserRepository;
+    @Autowired
+    private NotificationService objNotificationService;
 
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd MMM yyyy");
@@ -106,6 +108,28 @@ public class AdminService {
                     shop.get().setApprovedBy(user.get());
                 }
                 objShopRepository.save(shop.get());
+                
+                objNotificationService.createNotification(
+
+                        shop.get().getOwner().getId(),
+
+                        shop.get().getId(),
+
+                        NotificationType.SHOP_APPROVED,
+
+                       
+
+                        "Shop Approved"
+                               ,
+                        "Your Shop " + shop.get().getShopName() + " Approved now!",
+
+                        shop.get().getId(),
+
+                        "/shopkeeper/dashboard",
+
+                        "SHOP_APPROVED:" + shop.get().getId()
+
+                );
                 return "APPROVED";
             }
             else{
